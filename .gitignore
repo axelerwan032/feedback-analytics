@@ -1,0 +1,26 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets — jamais versionnés
+.env
+
+# Base de données locale
+*.db
+*.db-wal
+*.db-shm
+data/*
+!data/.gitkeep
+
+# Front
+web/node_modules/
+web/dist/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
