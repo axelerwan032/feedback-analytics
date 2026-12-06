@@ -1,4 +1,5 @@
 """Schémas d'entrée de l'API."""
+
 from pydantic import BaseModel, Field, field_validator
 
 from api.config import MAX_BATCH, MAX_CONTENT_CHARS
@@ -32,3 +33,25 @@ class FeedbackIn(BaseModel):
 
 class BatchIn(BaseModel):
     items: list[FeedbackIn] = Field(min_length=1, max_length=MAX_BATCH)
+
+
+class ProviderIn(BaseModel):
+    """Fournisseur LLM fourni par l'utilisateur (BYOK)."""
+
+    kind: str = Field(pattern="^(gemini|openai_compat|ollama|fake)$")
+    label: str = Field(min_length=1, max_length=100)
+    model: str = Field(min_length=1, max_length=200)
+    base_url: str | None = Field(default=None, max_length=300)
+    api_key: str | None = Field(default=None, max_length=500)
+    make_default: bool = True
+
+    @field_validator("base_url")
+    @classmethod
+    def _url(cls, v: str | None) -> str | None:
+        if v and not v.startswith(("http://", "https://")):
+            raise ValueError("base_url doit commencer par http:// ou https://")
+        return v.rstrip("/") if v else v
+
+
+class LoginIn(BaseModel):
+    password: str = Field(min_length=1, max_length=200)

@@ -1,4 +1,5 @@
 """Taxonomie : chargement du YAML, liste fermée pour le LLM, synchronisation en base."""
+
 from functools import lru_cache
 
 import yaml
