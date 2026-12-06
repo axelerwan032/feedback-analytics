@@ -141,6 +141,9 @@ def get_db():
 
 
 def init_db() -> None:
-    """Crée le fichier et les tables si besoin. Idempotent."""
+    """Crée le fichier et les tables si besoin, puis synchronise la taxonomie."""
+    from api.taxonomy import sync_taxonomy  # import local : évite le cycle db → taxonomy → db
+
     with closing(connect()) as conn:
         conn.executescript(SCHEMA)
+        sync_taxonomy(conn)

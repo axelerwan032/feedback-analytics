@@ -1,5 +1,5 @@
 """Points de contrôle : état de l'API, de la file, du worker et des fournisseurs."""
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends
 
@@ -27,7 +27,7 @@ def health(conn=Depends(get_db)):
     last_seen = heartbeat["value"] if heartbeat else None
     alive = False
     if last_seen:
-        age = (datetime.now(timezone.utc) - datetime.fromisoformat(last_seen)).total_seconds()
+        age = (datetime.now(UTC) - datetime.fromisoformat(last_seen)).total_seconds()
         alive = age < WORKER_TIMEOUT_S
 
     return {

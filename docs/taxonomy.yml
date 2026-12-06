@@ -1,0 +1,269 @@
+# Taxonomie métier — 40 thèmes, 8 familles + « other ».
+# `description` sert au prompt du LLM (liste fermée : il choisit une clé, il n'en invente pas).
+# `keywords` sert au repli heuristique quand aucune clé d'API n'est configurée.
+# Accents et casse ignorés ; « * » en fin de mot = préfixe (retard* → retards, retardé).
+version: 2
+
+families:
+  - { key: produit,               label: Produit }
+  - { key: livraison,             label: Livraison }
+  - { key: prix,                  label: Prix et promotions }
+  - { key: service_client,        label: Service client }
+  - { key: site_app,              label: Site et application }
+  - { key: paiement,              label: Paiement }
+  - { key: retour_remboursement,  label: Retour et remboursement }
+  - { key: relation_marque,       label: Relation à la marque }
+
+topics:
+  # ── Produit ──
+  - key: produit.qualite
+    label: Qualité produit
+    family: produit
+    description: Matériaux, finitions, durabilité, conformité à la description.
+    keywords: [qualite, materiau*, solide*, fragile*, finition*, quality, sturdy, flimsy]
+
+  - key: produit.conformite
+    label: Conformité à la description
+    family: produit
+    description: Produit reçu différent de la fiche, couleur ou taille erronée, pièce manquante.
+    keywords: [conforme, conformite, different*, "pas pareil", couleur, taille, manquant*, wrong, mismatch]
+
+  - key: produit.taille
+    label: Taille et ajustement
+    family: produit
+    description: Taille trop petite ou trop grande, guide des tailles inexact.
+    keywords: [taille, tailles, ajuste*, "trop petit", "trop grand", size, fitting]
+
+  - key: produit.durabilite
+    label: Durabilité
+    family: produit
+    description: Usure prématurée, casse après quelques utilisations, garantie dépassée trop vite.
+    keywords: [usure, casse*, usee, durable*, garantie, broke, worn]
+
+  - key: produit.nouveaute
+    label: Nouveauté et choix
+    family: produit
+    description: Catalogue trop restreint, rupture de stock, absence de nouveautés attendues.
+    keywords: [rupture, stock, catalogue, choix, nouveaute*, out of stock, variety]
+
+  # ── Livraison ──
+  - key: livraison.delais
+    label: Délais de livraison
+    family: livraison
+    description: Retard, délai plus long qu'annoncé, colis non reçu dans les temps.
+    keywords: [retard*, delai*, expedi*, "pas recu", "toujours pas", late, delay*, shipping]
+
+  - key: livraison.etat_colis
+    label: État du colis
+    family: livraison
+    description: Produit ou emballage abîmé, article manquant, erreur d'article.
+    keywords: [abime*, endommage*, emballage*, casse*, manquant*, damaged, broken, packaging]
+
+  - key: livraison.suivi
+    label: Suivi de colis
+    family: livraison
+    description: Numéro de suivi absent ou inopérant, informations de livraison contradictoires.
+    keywords: [suivi, tracking, "numero de suivi", introuvable*]
+
+  - key: livraison.frais
+    label: Frais de livraison
+    family: livraison
+    description: Frais de port trop élevés, seuil de gratuité jugé abusif.
+    keywords: ["frais de port", "frais de livraison", "livraison payante", shipping fee*, "trop cher la livraison"]
+
+  - key: livraison.creneau
+    label: Créneau et lieu de livraison
+    family: livraison
+    description: Créneau non respecté, livraison au mauvais endroit, absence de choix d'horaire.
+    keywords: [creneau, horaire, "mauvaise adresse", relais, point relais, "pas de creneau"]
+
+  # ── Prix ──
+  - key: prix.niveau
+    label: Niveau de prix
+    family: prix
+    description: Produit jugé trop cher pour ce qu'il est, augmentation constatée.
+    keywords: [cher, chere, "trop cher", prix, augmentation, expensive, price*]
+
+  - key: prix.promotions
+    label: Promotions et remises
+    family: prix
+    description: Code promo refusé, remise non appliquée, offre trompeuse.
+    keywords: [promo*, remise, reduction, code, solde*, discount, coupon]
+
+  - key: prix.frais_caches
+    label: Frais cachés
+    family: prix
+    description: Coûts découverts au paiement, taxe surprise, supplément non annoncé.
+    keywords: ["frais caches", surprise, supplement, "au moment du paiement", hidden fee*]
+
+  - key: prix.rapport_qualite_prix
+    label: Rapport qualité-prix
+    family: prix
+    description: Valeur jugée insuffisante ou excellente pour le prix payé.
+    keywords: ["rapport qualite prix", "vaut son prix", "pas le niveau du prix", value for money]
+
+  - key: prix.abonnement
+    label: Abonnement et récurrence
+    family: prix
+    description: Abonnement résilié difficilement, prélèvement qui se répète, palier tarifaire contesté.
+    keywords: [abonnement, mensuel, recurrent*, resiliation, subscription, renewal]
+
+  # ── Service client ──
+  - key: service_client.attente
+    label: Attente au support
+    family: service_client
+    description: Temps de réponse long, absence de retour, standard saturé, chatbot inutile.
+    keywords: [attente, joignable, injoignable, "sans reponse", "aucune reponse", wait*, support]
+
+  - key: service_client.amabilite
+    label: Amabilité du contact
+    family: service_client
+    description: Ton désagréable, conseiller impoli, échange vécu comme méprisant.
+    keywords: [impoli*, desagreable, ton, mepris*, agressif*, rude, dismissive]
+
+  - key: service_client.competence
+    label: Compétence du conseiller
+    family: service_client
+    description: Réponse à côté du sujet, information contradictoire, problème non compris.
+    keywords: [incompetent*, "ne comprend pas", "reponses contradictoires", "mal renseigne", clueless]
+
+  - key: service_client.resolution
+    label: Résolution du problème
+    family: service_client
+    description: Problème non résolu, dossier clos sans solution, promesse non tenue.
+    keywords: ["pas resolu", "probleme resolu", "promesse", "toujours pas regle", unresolved]
+
+  - key: service_client.langue
+    label: Langue du support
+    family: service_client
+    description: Support indisponible en français, traduction approximative.
+    keywords: [langue, francais, anglais, traduction, "ne parle pas"]
+
+  # ── Site et application ──
+  - key: site_app.ergonomie
+    label: Ergonomie du site
+    family: site_app
+    description: Parcours d'achat confus, recherche inefficace, étapes inutiles.
+    keywords: [ergonomie, navigation, "pas intuitif", parcours, "difficile de trouver", confusing]
+
+  - key: site_app.bugs
+    label: Bugs et erreurs
+    family: site_app
+    description: Page qui plante, bouton inopérant, panier qui se vide, message d'erreur.
+    keywords: [bug*, plante*, erreur, "ne fonctionne pas", freeze*, crash*]
+
+  - key: site_app.performance
+    label: Lenteur du site
+    family: site_app
+    description: Pages lentes à charger, application qui rame, timeouts.
+    keywords: [lent*, lenteur, rame, "mise en page", time out, slow*]
+
+  - key: site_app.mobile
+    label: Application mobile
+    family: site_app
+    description: Application mobile instable, fonctionnalités absentes de la version mobile.
+    keywords: [application mobile, appli, android, ios, "sur mon telephone", mobile app]
+
+  - key: site_app.accessibilite
+    label: Accessibilité et affichage
+    family: site_app
+    description: Texte illisible, contraste insuffisant, site inutilisable avec un lecteur d'écran.
+    keywords: [accessibilit*, contraste, illisible, "lecteur d'ecran", zoom, accessibility]
+
+  # ── Paiement ──
+  - key: paiement.moyens
+    label: Moyens de paiement
+    family: paiement
+    description: Moyen de paiement attendu indisponible, carte refusée sans raison.
+    keywords: ["moyen de paiement", "carte refusee", paypal, virement, "pas de paiement en plusieurs fois"]
+
+  - key: paiement.echec
+    label: Échec de paiement
+    family: paiement
+    description: Transaction échouée, double débit, paiement validé sans confirmation.
+    keywords: ["double debit", "double paiement", echec, "paiement echoue", declined, charged twice]
+
+  - key: paiement.securite
+    label: Sécurité du paiement
+    family: paiement
+    description: Doute sur la protection des données bancaires, absence de 3D Secure.
+    keywords: [securite, "donnees bancaires", fraude, "3d secure", secure, fraud]
+
+  - key: paiement.remboursement_delai
+    label: Délai de remboursement
+    family: paiement
+    description: Remboursement annoncé mais non reçu, délai bancaire anormal.
+    keywords: [remboursement, "toujours pas rembourse", delai de remboursement, refund]
+
+  - key: paiement.facturation
+    label: Facturation et justificatifs
+    family: paiement
+    description: Facture absente, mention erronée, justificatif refusé par le service comptable.
+    keywords: [facture, justificatif, tva, invoice, receipt]
+
+  # ── Retour et remboursement ──
+  - key: retour_remboursement.facilite
+    label: Facilité de retour
+    family: retour_remboursement
+    description: Procédure de retour compliquée, étiquette impossible à obtenir.
+    keywords: ["retour", "renvoyer", "etiquette de retour", "complique de retourner", return label]
+
+  - key: retour_remboursement.delai
+    label: Délai de traitement du retour
+    family: retour_remboursement
+    description: Colis retour reçu mais dossier non traité, attente de plusieurs semaines.
+    keywords: ["retour recu", "toujours en attente", "pas de nouvelles du retour", "retour traite"]
+
+  - key: retour_remboursement.conditions
+    label: Conditions de retour
+    family: retour_remboursement
+    description: Délai de rétractation contesté, produit refusé au retour, frais de retour.
+    keywords: ["conditions de retour", "refus de retour", "frais de retour", "sous 14 jours", return policy]
+
+  - key: retour_remboursement.echange
+    label: Échange de produit
+    family: retour_remboursement
+    description: Échange demandé mais indisponible, modèle de remplacement absent.
+    keywords: [echange, remplacer, "autre modele", exchange, replacement]
+
+  - key: retour_remboursement.remboursement_partiel
+    label: Remboursement partiel
+    family: retour_remboursement
+    description: Montant remboursé inférieur au prix payé, frais retenus sans explication.
+    keywords: ["rembourse que", "pas le montant", "frais retenus", partial refund]
+
+  # ── Relation à la marque ──
+  - key: relation_marque.fidelite
+    label: Fidélité et avantages
+    family: relation_marque
+    description: Programme de fidélité incompréhensible, avantages non appliqués.
+    keywords: [fidelite, points, "carte de fidelite", loyalty, rewards]
+
+  - key: relation_marque.communication
+    label: Communication de la marque
+    family: relation_marque
+    description: Emails trop nombreux, informations contradictoires entre canaux.
+    keywords: [newsletter, "trop d'emails", communication, notification*, spam]
+
+  - key: relation_marque.image
+    label: Image de la marque
+    family: relation_marque
+    description: Perception dégradée, publicité jugée trompeuse, discours non tenu.
+    keywords: [image, marque, publicite, trompeur*, "plus jamais", brand]
+
+  - key: relation_marque.ethique
+    label: Éthique et responsabilité
+    family: relation_marque
+    description: Conditions de production, impact environnemental, origine des produits.
+    keywords: [ethique, ecolog*, responsable, "fait en", origine, sustainable, ethical]
+
+  - key: relation_marque.recommandation
+    label: Recommandation
+    family: relation_marque
+    description: Intention de recommander ou de dissuader, bouche-à-oreille.
+    keywords: [recommande, "je conseille", "deconseille", recommend, "worth it"]
+
+  - key: other
+    label: Autre
+    description: Retour non rattachable à un thème connu.
+    reserved: true
