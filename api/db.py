@@ -4,6 +4,7 @@ La file de jobs est la colonne `feedback.status` : `claim_next()` passe en
 BEGIN IMMEDIATE pour que deux workers ne prennent jamais la même ligne, et
 `recover_stuck()` remet en file les jobs d'un worker arrêté en plein travail.
 """
+
 import sqlite3
 from contextlib import closing, contextmanager
 
