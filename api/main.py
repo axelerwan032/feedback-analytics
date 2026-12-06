@@ -9,7 +9,8 @@ from fastapi import FastAPI
 
 from api import __version__
 from api.db import init_db
-from api.routers import system
+from api.errors import register_handlers
+from api.routers import feedback, system
 
 
 @asynccontextmanager
@@ -24,7 +25,9 @@ app = FastAPI(
     description="Analyse de retours clients par LLM (BYOK), 100 % locale.",
     lifespan=lifespan,
 )
+register_handlers(app)
 app.include_router(system.router)
+app.include_router(feedback.router)
 
 
 @app.get("/", include_in_schema=False)
