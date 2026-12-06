@@ -1,4 +1,5 @@
 """Points de contrôle : état de l'API, de la file, du worker et des fournisseurs."""
+
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends
@@ -34,8 +35,11 @@ def health(conn=Depends(get_db)):
         "api": "ok",
         "version": __version__,
         "db": "ok",
-        "queue": {"pending": counts["pending"], "failed": counts["failed"],
-                  "total": counts["total"]},
+        "queue": {
+            "pending": counts["pending"],
+            "failed": counts["failed"],
+            "total": counts["total"],
+        },
         "worker": {"alive": alive, "last_seen": last_seen},
         "catalog": {"topics": topics, "providers": providers},
     }

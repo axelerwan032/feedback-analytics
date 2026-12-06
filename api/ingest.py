@@ -1,12 +1,19 @@
 """Insertion idempotente d'un retour (EF-01 à EF-04)."""
+
 import sqlite3
 
 from api.textutil import content_hash, dedup_key, normalize, to_iso
 
 
-def insert_feedback(conn, *, content: str, source: str = "api",
-                    external_id: str | None = None, rating: int | None = None,
-                    created_at: str | None = None) -> tuple[int, bool]:
+def insert_feedback(
+    conn,
+    *,
+    content: str,
+    source: str = "api",
+    external_id: str | None = None,
+    rating: int | None = None,
+    created_at: str | None = None,
+) -> tuple[int, bool]:
     """Insère un retour en 'queued'. Retourne (id, dédoublonné?)."""
     text_hash = content_hash(content)
     when = to_iso(created_at)

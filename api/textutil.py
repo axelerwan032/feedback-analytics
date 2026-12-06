@@ -1,4 +1,5 @@
 """Normalisation du texte et clé de dédoublonnage (CF-01)."""
+
 import hashlib
 import re
 import unicodedata

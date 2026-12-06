@@ -1,12 +1,17 @@
 """Ingestion : idempotence, dédoublonnage (CF-01), validation, lots, recherche."""
+
 from api.db import connect
 from api.taxonomy import topic_keys
 from tests.conftest import HEADERS
 
 
 def _post(client, **kwargs):
-    body = {"content": "Commande arrivée avec 5 jours de retard.",
-            "source": "t", "rating": 2, **kwargs}
+    body = {
+        "content": "Commande arrivée avec 5 jours de retard.",
+        "source": "t",
+        "rating": 2,
+        **kwargs,
+    }
     return client.post("/v1/feedback", json=body, headers=HEADERS)
 
 
@@ -60,8 +65,12 @@ def test_batch_limits(client):
 
 
 def test_batch_reports_deduplication(client):
-    payload = {"items": [{"content": "même texte", "source": "b", "external_id": "x"},
-                         {"content": "même texte", "source": "b", "external_id": "x"}]}
+    payload = {
+        "items": [
+            {"content": "même texte", "source": "b", "external_id": "x"},
+            {"content": "même texte", "source": "b", "external_id": "x"},
+        ]
+    }
     body = client.post("/v1/feedback/batch", json=payload, headers=HEADERS).json()
     assert body["accepted"] == 1 and body["deduplicated"] == 1
 
