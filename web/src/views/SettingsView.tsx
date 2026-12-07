@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { api, getApiKey, setApiKey, type Provider } from "../api";
+import { api, getApiKey, setApiKey, type ImportReport, type Provider } from "../api";
 
 const KINDS = [
   { value: "gemini", label: "Google Gemini" },
@@ -28,6 +28,8 @@ export default function SettingsView() {
     api_key: "",
   });
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [report, setReport] = useState<ImportReport | null>(null);
 
   const providers = useQuery({ queryKey: ["providers"], queryFn: api.providers });
   const health = useQuery({ queryKey: ["health"], queryFn: api.health });
@@ -71,6 +73,14 @@ export default function SettingsView() {
   const activate = useMutation({
     mutationFn: (id: number) => api.setDefaultProvider(id),
     onSuccess: () => client.invalidateQueries({ queryKey: ["providers"] }),
+  });
+
+  const importFile = useMutation<ImportReport, Error, File>({
+    mutationFn: (selected: File) => api.importCsv(selected),
+    onSuccess: async (result) => {
+      setReport(result);
+      await client.invalidateQueries();
+    },
   });
 
   const items: Provider[] = providers.data?.items ?? [];
@@ -199,6 +209,68 @@ export default function SettingsView() {
           </button>
           {feedback && <p className="text-xs text-paper-dim">{feedback}</p>}
         </div>
+      </section>
+
+      <section className="card rv p-6 lg:col-span-2" style={{ animationDelay: "110ms" }}>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h3 className="font-display text-lg">Import et export CSV</h3>
+            <p className="mt-2 max-w-2xl text-sm text-paper-dim">
+              Colonnes reconnues : <code className="num text-paper">content</code> (obligatoire),{" "}
+              <code className="num text-paper">rating</code>,{" "}
+              <code className="num text-paper">created_at</code>,{" "}
+              <code className="num text-paper">source</code>,{" "}
+              <code className="num text-paper">external_id</code>. Le séparateur est détecté :
+              virgule ou point-virgule.
+            </p>
+          </div>
+          <a
+            href={api.exportCsvUrl()}
+            download
+            className="border border-ink-line px-4 py-2 text-sm text-paper transition-colors hover:border-flame hover:text-flame"
+          >
+            exporter en CSV
+          </a>
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            aria-label="Fichier CSV à importer"
+            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            className="text-sm text-paper-dim file:mr-3 file:cursor-pointer file:border file:border-ink-line file:bg-ink file:px-3 file:py-1.5 file:text-sm file:text-paper"
+          />
+          <button
+            onClick={() => file && importFile.mutate(file)}
+            disabled={!file || importFile.isPending}
+            className="bg-paper px-4 py-2 text-sm text-ink transition-opacity hover:opacity-85 disabled:opacity-40"
+          >
+            {importFile.isPending ? "import en cours…" : "importer"}
+          </button>
+        </div>
+
+        {report && (
+          <div className="mt-4 border-l-2 border-teal/60 pl-4">
+            <p className="num text-sm">
+              {report.read} lues · {report.accepted} acceptées · {report.deduplicated} doublons ·{" "}
+              {report.rejected} rejetées
+            </p>
+            {report.errors.length > 0 && (
+              <ul className="mt-2 space-y-1 text-xs text-paper-dim">
+                {report.errors.slice(0, 5).map((error) => (
+                  <li key={error.line} className="num">
+                    ligne {error.line} : {error.reason}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-2 text-xs text-paper-dim">
+              Les retours importés partent en file : le worker les analyse au prochain cycle.
+            </p>
+          </div>
+        )}
+        {importFile.error && <p className="mt-3 text-sm text-flame">{importFile.error.message}</p>}
       </section>
 
       <section className="card rv p-6 lg:col-span-2" style={{ animationDelay: "140ms" }}>
