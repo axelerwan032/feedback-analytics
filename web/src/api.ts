@@ -108,6 +108,15 @@ export interface ProviderTest {
   sample: { sentiment: string; topic_key: string; urgency: string; summary: string } | null;
 }
 
+export interface ImportReport {
+  read: number;
+  accepted: number;
+  deduplicated: number;
+  rejected: number;
+  errors: { line: number; reason: string }[];
+  delimiter: string;
+}
+
 const KEY_STORAGE = "fa_api_key";
 
 export function getApiKey(): string {
@@ -118,21 +127,23 @@ export function setApiKey(value: string): void {
   localStorage.setItem(KEY_STORAGE, value);
 }
 
+async function fail(response: Response): Promise<never> {
+  let message = `Erreur ${response.status}`;
+  try {
+    const body = (await response.json()) as { error?: { message?: string } };
+    message = body.error?.message ?? message;
+  } catch {
+    /* réponse non JSON : on garde le code HTTP */
+  }
+  throw new Error(message);
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   headers.set("X-API-Key", getApiKey());
   if (init?.body) headers.set("Content-Type", "application/json");
   const response = await fetch(path, { ...init, headers });
-  if (!response.ok) {
-    let message = `Erreur ${response.status}`;
-    try {
-      const body = (await response.json()) as { error?: { message?: string } };
-      message = body.error?.message ?? message;
-    } catch {
-      /* réponse non JSON : on garde le code HTTP */
-    }
-    throw new Error(message);
-  }
+  if (!response.ok) await fail(response);
   return (await response.json()) as T;
 }
 
@@ -161,6 +172,19 @@ export const api = {
     request<{ id: number }>(`/v1/providers/${id}/default`, { method: "POST" }),
   deleteProvider: (id: number) =>
     request<{ id: number }>(`/v1/providers/${id}`, { method: "DELETE" }),
+
+  /** Le fichier part tel quel en corps de requête : pas d'encodage multipart. */
+  importCsv: async (file: File): Promise<ImportReport> => {
+    const response = await fetch("/v1/import/csv", {
+      method: "POST",
+      headers: { "Content-Type": "text/csv", "X-API-Key": getApiKey() },
+      body: file,
+    });
+    if (!response.ok) await fail(response);
+    return (await response.json()) as ImportReport;
+  },
+
+  exportCsvUrl: () => "/v1/export/feedback.csv",
 };
 
 export const sentimentLabels: Record<Sentiment, string> = {
