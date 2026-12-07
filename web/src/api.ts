@@ -195,10 +195,10 @@ export const sentimentLabels: Record<Sentiment, string> = {
 };
 
 export const sentimentColors: Record<Sentiment, string> = {
-  positive: "var(--color-teal)",
-  neutral: "var(--color-paper-dim)",
-  negative: "var(--color-flame)",
-  mixed: "var(--color-amber)",
+  positive: "var(--t-pos)",
+  neutral: "var(--t-neu)",
+  negative: "var(--t-neg)",
+  mixed: "var(--t-warn)",
 };
 
 export function formatDate(iso: string): string {

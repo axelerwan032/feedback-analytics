@@ -25,8 +25,15 @@ service à installer, aucune donnée envoyée ailleurs que chez le fournisseur q
   DeepSeek, vLLM, Azure), ou Ollama en local. Les clés sont chiffrées avant écriture.
 - **Sans clé** : l'application fonctionne, en heuristique locale (lexique et mots-clés). Aucune
   requête réseau n'est faite dans ce mode.
+- **Deux thèmes** : clair et sombre, choisis depuis la barre latérale et mémorisés d'une session
+  à l'autre. Les deux polices (Space Grotesk, Inter) sont embarquées : aucun CDN, donc aucun
+  appel réseau au chargement.
 
 ![Explorateur](docs/screenshot-explorer.png)
+
+Le même écran, en thème sombre :
+
+![Explorateur en thème sombre](docs/screenshot-dark.png)
 
 ## Démarrage
 

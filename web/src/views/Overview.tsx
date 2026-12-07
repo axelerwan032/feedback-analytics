@@ -25,9 +25,9 @@ function Kpi({
 }) {
   return (
     <div className="card rv p-5" style={{ animationDelay: `${delay}ms` }}>
-      <p className="text-[11px] uppercase tracking-[0.14em] text-paper-dim">{label}</p>
+      <p className="text-[11px] uppercase tracking-[0.14em] text-muted">{label}</p>
       <p className="num mt-3 text-4xl leading-none">{value}</p>
-      {hint && <p className="mt-2 text-xs text-paper-dim">{hint}</p>}
+      {hint && <p className="mt-2 text-xs text-muted">{hint}</p>}
     </div>
   );
 }
@@ -44,11 +44,11 @@ export default function Overview({ days }: { days: number }) {
   }));
 
   if (overview.isLoading) {
-    return <p className="num text-sm text-paper-dim">chargement des indicateurs…</p>;
+    return <p className="num text-sm text-muted">chargement des indicateurs…</p>;
   }
   if (overview.error) {
     return (
-      <p className="card border-flame/40 p-5 text-sm text-flame">
+      <p className="card border-neg/40 p-5 text-sm text-neg">
         {overview.error.message}
       </p>
     );
@@ -87,50 +87,50 @@ export default function Overview({ days }: { days: number }) {
         <section className="card rv p-6" style={{ animationDelay: "220ms" }}>
           <div className="flex items-baseline justify-between">
             <h3 className="font-display text-lg">Volume et sentiment</h3>
-            <span className="num text-[10px] tracking-widest text-paper-dim">
+            <span className="num text-[10px] tracking-widest text-muted">
               SCORE MOYEN / 100
             </span>
           </div>
           <div className="mt-5 h-64">
             {points.length === 0 ? (
-              <p className="text-sm text-paper-dim">
+              <p className="text-sm text-muted">
                 Aucun retour sur la période. Lancez le jeu de démonstration :
-                <code className="num ml-2 text-flame">python -m scripts.seed</code>
+                <code className="num ml-2 text-neg">python -m scripts.seed</code>
               </p>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={points} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="score" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--color-flame)" stopOpacity={0.45} />
-                      <stop offset="100%" stopColor="var(--color-flame)" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="var(--color-neu)" stopOpacity={0.45} />
+                      <stop offset="100%" stopColor="var(--color-neu)" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid stroke="var(--color-ink-line)" vertical={false} />
+                  <CartesianGrid stroke="var(--color-line)" vertical={false} />
                   <XAxis
                     dataKey="label"
-                    tick={{ fill: "var(--color-paper-dim)", fontSize: 10 }}
-                    stroke="var(--color-ink-line)"
+                    tick={{ fill: "var(--color-neu)", fontSize: 10 }}
+                    stroke="var(--color-line)"
                   />
                   <YAxis
                     domain={[0, 100]}
-                    tick={{ fill: "var(--color-paper-dim)", fontSize: 10 }}
-                    stroke="var(--color-ink-line)"
+                    tick={{ fill: "var(--color-neu)", fontSize: 10 }}
+                    stroke="var(--color-line)"
                   />
                   <Tooltip
                     contentStyle={{
-                      background: "var(--color-ink-soft)",
-                      border: "1px solid var(--color-ink-line)",
+                      background: "var(--color-surface)",
+                      border: "1px solid var(--color-line)",
                       borderRadius: 2,
                       fontFamily: "var(--font-mono)",
                       fontSize: 12,
                     }}
-                    labelStyle={{ color: "var(--color-paper-dim)" }}
+                    labelStyle={{ color: "var(--color-neu)" }}
                   />
                   <Area
                     type="monotone"
                     dataKey="score"
-                    stroke="var(--color-flame)"
+                    stroke="var(--color-neu)"
                     strokeWidth={1.6}
                     fill="url(#score)"
                     connectNulls
@@ -158,7 +158,7 @@ export default function Overview({ days }: { days: number }) {
           <ul className="mt-5 space-y-2 text-sm">
             {ORDER.map((key) => (
               <li key={key} className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-paper-dim">
+                <span className="flex items-center gap-2 text-muted">
                   <span
                     className="inline-block h-2 w-2 rounded-full"
                     style={{ background: sentimentColors[key] }}
@@ -170,16 +170,16 @@ export default function Overview({ days }: { days: number }) {
             ))}
           </ul>
           <div className="rule my-5" />
-          <p className="text-xs leading-relaxed text-paper-dim">
+          <p className="text-xs leading-relaxed text-muted">
             Part de retours non rattachés à un thème :{" "}
-            <span className="num text-paper">{percent(data.other_ratio)}</span>.{" "}
+            <span className="num text-ink">{percent(data.other_ratio)}</span>.{" "}
             {routedTotal > 0 && (
               <>
-                Analyse : <span className="num text-paper">{routing.heuristic}</span> en local,{" "}
-                <span className="num text-paper">{routing.llm}</span> par modèle
+                Analyse : <span className="num text-ink">{routing.heuristic}</span> en local,{" "}
+                <span className="num text-ink">{routing.llm}</span> par modèle
                 {routing.fallbacks > 0 && (
                   <>
-                    , dont <span className="num text-amber">{routing.fallbacks}</span> replis après
+                    , dont <span className="num text-warn">{routing.fallbacks}</span> replis après
                     échec fournisseur
                   </>
                 )}
@@ -214,24 +214,24 @@ export default function Overview({ days }: { days: number }) {
           >
             <h3 className="font-display text-lg">{block.title}</h3>
             {block.items.length === 0 ? (
-              <p className="mt-4 text-sm text-paper-dim">Rien à afficher sur la période.</p>
+              <p className="mt-4 text-sm text-muted">Rien à afficher sur la période.</p>
             ) : (
               <ul className="mt-5 space-y-3">
                 {block.items.map((item) => (
                   <li key={item.key}>
                     <div className="flex items-baseline justify-between gap-3 text-sm">
                       <span>{item.label}</span>
-                      <span className="num text-xs text-paper-dim">
+                      <span className="num text-xs text-muted">
                         {item.count} · {percent(block.share(item))} {block.suffix}
                       </span>
                     </div>
-                    <div className="mt-1.5 h-1 w-full bg-ink-line">
+                    <div className="mt-1.5 h-1 w-full bg-line">
                       <div
                         className="h-1"
                         style={{
                           width: `${Math.min(100, item.count * 3)}%`,
                           background:
-                            index === 0 ? "var(--color-flame)" : "var(--color-teal)",
+                            index === 0 ? "var(--color-neg)" : "var(--color-pos)",
                         }}
                       />
                     </div>
