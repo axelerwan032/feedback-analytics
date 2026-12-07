@@ -122,3 +122,24 @@ def test_analysis_topic_always_exists_in_taxonomy(client):
         "LEFT JOIN topic t ON t.key = a.topic_key WHERE t.key IS NULL"
     ).fetchone()["n"]
     assert orphans == 0
+
+
+def test_reanalyze_puts_the_feedback_back_in_queue(client):
+    """EF-14 : un retour analysé ou en échec doit pouvoir être relancé à la main."""
+    fid = _post(client).json()["id"]
+    conn = connect()
+    run_pending(conn, FakeAnalyzer())
+
+    response = client.post(f"/v1/feedback/{fid}/reanalyze", headers=HEADERS)
+    assert response.status_code == 202
+    assert response.json()["status"] == "queued"
+
+    run_pending(conn, FakeAnalyzer())
+    body = client.get(f"/v1/feedback/{fid}").json()
+    assert [run["run_no"] for run in body["history"]] == [2, 1]
+
+
+def test_reanalyze_unknown_id_returns_404(client):
+    response = client.post("/v1/feedback/999999/reanalyze", headers=HEADERS)
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "not_found"

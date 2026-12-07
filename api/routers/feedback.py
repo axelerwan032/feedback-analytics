@@ -133,6 +133,24 @@ def get_feedback(fid: int, conn=Depends(get_db)):
     return payload
 
 
+@router.post(
+    "/feedback/{fid}/reanalyze",
+    status_code=202,
+    tags=["feedback"],
+    dependencies=[Depends(require_api_key)],
+)
+def reanalyze(fid: int, conn=Depends(get_db)):
+    """Remet un retour en file : le worker produira une nouvelle version d'analyse."""
+    row = conn.execute("SELECT id FROM feedback WHERE id=?", (fid,)).fetchone()
+    if row is None:
+        raise ApiError(404, "not_found", f"Retour {fid} introuvable.")
+    with tx(conn):
+        conn.execute(
+            "UPDATE feedback SET status='queued', attempts=0, last_error=NULL WHERE id=?", (fid,)
+        )
+    return {"id": fid, "status": "queued"}
+
+
 def _sniff_delimiter(first_line: str) -> str:
     """Un export Excel en français arrive souvent en point-virgule."""
     return ";" if first_line.count(";") > first_line.count(",") else ","
