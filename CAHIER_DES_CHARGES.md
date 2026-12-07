@@ -1116,7 +1116,7 @@ def route(pred: LocalPrediction, cfg: RoutingConfig) -> Decision:
     if pred.sentiment_conf >= cfg.tau_sent and pred.topic_margin >= cfg.tau_margin:
         return Decision(level="local", reason=None)
     if cfg.offline_strict:
-        return Decision(level="local", reason="low_confidence")   # on assume
+        return Decision(level="local", reason="low_confidence")  # on assume
     if ollama_available():
         return Decision(level="ollama", reason="low_confidence")
     if byok_available():
@@ -1303,8 +1303,12 @@ class LLMProvider(Protocol):
     supports_json_schema: bool
 
     async def complete_json(
-        self, *, system: str, user: str,
-        schema: type[BaseModel], max_tokens: int = 512,
+        self,
+        *,
+        system: str,
+        user: str,
+        schema: type[BaseModel],
+        max_tokens: int = 512,
     ) -> tuple[BaseModel, Usage]: ...
 ```
 
