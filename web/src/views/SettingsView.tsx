@@ -11,7 +11,7 @@ const KINDS = [
 
 function StatusDot({ status }: { status: string }) {
   const tone =
-    status === "valid" ? "bg-teal" : status === "invalid" ? "bg-flame" : "bg-paper-dim";
+    status === "valid" ? "bg-pos" : status === "invalid" ? "bg-neg" : "bg-neu";
   return <span className={`inline-block h-1.5 w-1.5 rounded-full ${tone}`} />;
 }
 
@@ -89,7 +89,7 @@ export default function SettingsView() {
     <div className="grid gap-5 lg:grid-cols-2">
       <section className="card rv p-6">
         <h3 className="font-display text-lg">Clé d'ingestion</h3>
-        <p className="mt-2 text-sm text-paper-dim">
+        <p className="mt-2 text-sm text-muted">
           Elle autorise l'envoi de retours et l'administration des fournisseurs. Elle vit dans
           votre navigateur, jamais côté serveur.
         </p>
@@ -98,7 +98,7 @@ export default function SettingsView() {
             value={key}
             onChange={(event) => setKey(event.target.value)}
             aria-label="Clé API"
-            className="num min-w-0 flex-1 border border-ink-line bg-ink px-3 py-2 text-sm"
+            className="num min-w-0 flex-1 border border-line bg-paper px-3 py-2 text-sm"
           />
           <button
             onClick={() => {
@@ -107,14 +107,14 @@ export default function SettingsView() {
               window.setTimeout(() => setSaved(false), 1500);
               void client.invalidateQueries();
             }}
-            className="bg-paper px-4 py-2 text-sm text-ink transition-opacity hover:opacity-85"
+            className="bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
           >
             {saved ? "enregistrée" : "enregistrer"}
           </button>
         </div>
 
         <div className="rule my-5" />
-        <dl className="space-y-1 text-sm text-paper-dim">
+        <dl className="space-y-1 text-sm text-muted">
           <div className="flex justify-between">
             <dt>API</dt>
             <dd className="num">{health.data?.api ?? "·"}</dd>
@@ -136,7 +136,7 @@ export default function SettingsView() {
           </div>
         </dl>
         {health.data && !health.data.worker.alive && (
-          <p className="mt-4 border-l-2 border-amber pl-3 text-xs text-amber">
+          <p className="mt-4 border-l-2 border-warn pl-3 text-xs text-warn">
             Le worker est arrêté : les retours restent en file. Relancez
             <code className="num ml-1">python -m worker.run</code>.
           </p>
@@ -146,12 +146,12 @@ export default function SettingsView() {
       <section className="card rv p-6" style={{ animationDelay: "80ms" }}>
         <h3 className="font-display text-lg">Ajouter un fournisseur</h3>
         <div className="mt-4 space-y-3">
-          <label className="block text-xs text-paper-dim">
+          <label className="block text-xs text-muted">
             Type
             <select
               value={form.kind}
               onChange={(event) => setForm({ ...form, kind: event.target.value })}
-              className="mt-1 w-full border border-ink-line bg-ink px-3 py-2 text-sm text-paper"
+              className="mt-1 w-full border border-line bg-paper px-3 py-2 text-sm text-ink"
             >
               {KINDS.map((kind) => (
                 <option key={kind.value} value={kind.value}>
@@ -161,53 +161,53 @@ export default function SettingsView() {
             </select>
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-xs text-paper-dim">
+            <label className="block text-xs text-muted">
               Libellé
               <input
                 value={form.label}
                 onChange={(event) => setForm({ ...form, label: event.target.value })}
-                className="mt-1 w-full border border-ink-line bg-ink px-3 py-2 text-sm text-paper"
+                className="mt-1 w-full border border-line bg-paper px-3 py-2 text-sm text-ink"
               />
             </label>
-            <label className="block text-xs text-paper-dim">
+            <label className="block text-xs text-muted">
               Modèle
               <input
                 value={form.model}
                 onChange={(event) => setForm({ ...form, model: event.target.value })}
-                className="num mt-1 w-full border border-ink-line bg-ink px-3 py-2 text-sm text-paper"
+                className="num mt-1 w-full border border-line bg-paper px-3 py-2 text-sm text-ink"
               />
             </label>
           </div>
           {form.kind === "openai_compat" && (
-            <label className="block text-xs text-paper-dim">
+            <label className="block text-xs text-muted">
               URL de base (vide = api.openai.com/v1)
               <input
                 value={form.base_url}
                 onChange={(event) => setForm({ ...form, base_url: event.target.value })}
                 placeholder="https://api.groq.com/openai/v1"
-                className="num mt-1 w-full border border-ink-line bg-ink px-3 py-2 text-sm text-paper"
+                className="num mt-1 w-full border border-line bg-paper px-3 py-2 text-sm text-ink"
               />
             </label>
           )}
           {form.kind !== "fake" && form.kind !== "ollama" && (
-            <label className="block text-xs text-paper-dim">
+            <label className="block text-xs text-muted">
               Clé API (chiffrée avant écriture, jamais réaffichée)
               <input
                 type="password"
                 value={form.api_key}
                 onChange={(event) => setForm({ ...form, api_key: event.target.value })}
-                className="num mt-1 w-full border border-ink-line bg-ink px-3 py-2 text-sm text-paper"
+                className="num mt-1 w-full border border-line bg-paper px-3 py-2 text-sm text-ink"
               />
             </label>
           )}
           <button
             onClick={() => create.mutate()}
             disabled={create.isPending}
-            className="w-full bg-flame px-4 py-2 text-sm font-medium text-ink transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="w-full bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {create.isPending ? "enregistrement…" : "enregistrer et activer"}
           </button>
-          {feedback && <p className="text-xs text-paper-dim">{feedback}</p>}
+          {feedback && <p className="text-xs text-muted">{feedback}</p>}
         </div>
       </section>
 
@@ -215,19 +215,19 @@ export default function SettingsView() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h3 className="font-display text-lg">Import et export CSV</h3>
-            <p className="mt-2 max-w-2xl text-sm text-paper-dim">
-              Colonnes reconnues : <code className="num text-paper">content</code> (obligatoire),{" "}
-              <code className="num text-paper">rating</code>,{" "}
-              <code className="num text-paper">created_at</code>,{" "}
-              <code className="num text-paper">source</code>,{" "}
-              <code className="num text-paper">external_id</code>. Le séparateur est détecté :
+            <p className="mt-2 max-w-2xl text-sm text-muted">
+              Colonnes reconnues : <code className="num text-ink">content</code> (obligatoire),{" "}
+              <code className="num text-ink">rating</code>,{" "}
+              <code className="num text-ink">created_at</code>,{" "}
+              <code className="num text-ink">source</code>,{" "}
+              <code className="num text-ink">external_id</code>. Le séparateur est détecté :
               virgule ou point-virgule.
             </p>
           </div>
           <a
             href={api.exportCsvUrl()}
             download
-            className="border border-ink-line px-4 py-2 text-sm text-paper transition-colors hover:border-flame hover:text-flame"
+            className="border border-line px-4 py-2 text-sm text-ink transition-colors hover:border-accent hover:text-accent"
           >
             exporter en CSV
           </a>
@@ -239,25 +239,25 @@ export default function SettingsView() {
             accept=".csv,text/csv"
             aria-label="Fichier CSV à importer"
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-            className="text-sm text-paper-dim file:mr-3 file:cursor-pointer file:border file:border-ink-line file:bg-ink file:px-3 file:py-1.5 file:text-sm file:text-paper"
+            className="text-sm text-muted file:mr-3 file:cursor-pointer file:border file:border-line file:bg-paper file:px-3 file:py-1.5 file:text-sm file:text-ink"
           />
           <button
             onClick={() => file && importFile.mutate(file)}
             disabled={!file || importFile.isPending}
-            className="bg-paper px-4 py-2 text-sm text-ink transition-opacity hover:opacity-85 disabled:opacity-40"
+            className="border border-line px-4 py-2 text-sm text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
           >
             {importFile.isPending ? "import en cours…" : "importer"}
           </button>
         </div>
 
         {report && (
-          <div className="mt-4 border-l-2 border-teal/60 pl-4">
+          <div className="mt-4 border-l-2 border-pos/60 pl-4">
             <p className="num text-sm">
               {report.read} lues · {report.accepted} acceptées · {report.deduplicated} doublons ·{" "}
               {report.rejected} rejetées
             </p>
             {report.errors.length > 0 && (
-              <ul className="mt-2 space-y-1 text-xs text-paper-dim">
+              <ul className="mt-2 space-y-1 text-xs text-muted">
                 {report.errors.slice(0, 5).map((error) => (
                   <li key={error.line} className="num">
                     ligne {error.line} : {error.reason}
@@ -265,23 +265,23 @@ export default function SettingsView() {
                 ))}
               </ul>
             )}
-            <p className="mt-2 text-xs text-paper-dim">
+            <p className="mt-2 text-xs text-muted">
               Les retours importés partent en file : le worker les analyse au prochain cycle.
             </p>
           </div>
         )}
-        {importFile.error && <p className="mt-3 text-sm text-flame">{importFile.error.message}</p>}
+        {importFile.error && <p className="mt-3 text-sm text-neg">{importFile.error.message}</p>}
       </section>
 
       <section className="card rv p-6 lg:col-span-2" style={{ animationDelay: "140ms" }}>
         <h3 className="font-display text-lg">Fournisseurs configurés</h3>
         {items.length === 0 ? (
-          <p className="mt-3 text-sm text-paper-dim">
+          <p className="mt-3 text-sm text-muted">
             Aucun fournisseur : les retours sont analysés par l'heuristique locale. Ajoutez une
             clé pour obtenir des thèmes et des résumés de meilleure qualité.
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-ink-line/70">
+          <ul className="mt-4 divide-y divide-line/70">
             {items.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center gap-3 py-3">
                 <StatusDot status={item.status} />
@@ -289,36 +289,36 @@ export default function SettingsView() {
                   <p className="text-sm">
                     {item.label}{" "}
                     {item.is_default === 1 && (
-                      <span className="num ml-2 text-[10px] uppercase tracking-widest text-teal">
+                      <span className="num ml-2 text-[10px] uppercase tracking-widest text-pos">
                         actif
                       </span>
                     )}
                   </p>
-                  <p className="num text-[11px] text-paper-dim">
+                  <p className="num text-[11px] text-muted">
                     {item.kind} · {item.model}
                     {item.masked_key ? ` · ${item.masked_key}` : ""}
                   </p>
                   {item.last_error && (
-                    <p className="mt-1 text-[11px] text-flame">{item.last_error}</p>
+                    <p className="mt-1 text-[11px] text-neg">{item.last_error}</p>
                   )}
                 </div>
                 <button
                   onClick={() => test.mutate(item.id)}
-                  className="border border-ink-line px-3 py-1 text-xs text-paper-dim transition-colors hover:text-paper"
+                  className="border border-line px-3 py-1 text-xs text-muted transition-colors hover:text-ink"
                 >
                   tester
                 </button>
                 {item.is_default !== 1 && (
                   <button
                     onClick={() => activate.mutate(item.id)}
-                    className="border border-ink-line px-3 py-1 text-xs text-paper-dim transition-colors hover:text-paper"
+                    className="border border-line px-3 py-1 text-xs text-muted transition-colors hover:text-ink"
                   >
                     activer
                   </button>
                 )}
                 <button
                   onClick={() => remove.mutate(item.id)}
-                  className="border border-ink-line px-3 py-1 text-xs text-paper-dim transition-colors hover:text-flame"
+                  className="border border-line px-3 py-1 text-xs text-muted transition-colors hover:text-neg"
                 >
                   révoquer
                 </button>

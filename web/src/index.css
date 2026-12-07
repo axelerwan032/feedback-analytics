@@ -1,27 +1,61 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
-/* Direction : console éditoriale sombre.
-   Encre bleu-noir, papier grainé, un seul accent tranché (orange brûlé),
-   chiffres en monospace, titres en grotesque condensée. Pas de dégradé violet,
-   pas de police système seule, aucune couleur codée en dur dans les composants. */
+/* Identité « écho » : Papier chaud, Encre profonde, Indigo écho pour l'action.
+   Le sentiment a ses propres couleurs, jamais utilisées pour l'interface.
+   Deux thèmes, une seule série de variables : les composants ne connaissent
+   que les jetons, jamais une couleur en dur. */
 
 @theme {
-  --color-ink: #0b0e12;
-  --color-ink-soft: #111820;
-  --color-ink-line: #1f2833;
-  --color-paper: #efe9df;
-  --color-paper-dim: #98a2ad;
-  --color-flame: #e05a2b;
-  --color-teal: #46b3a2;
-  --color-amber: #e6b045;
+  --font-display: "Space Grotesk", "Bahnschrift", "DIN Alternate", sans-serif;
+  --font-body: "Inter", "Segoe UI", Candara, sans-serif;
 
-  --font-display: "Bahnschrift", "DIN Alternate", "Franklin Gothic Medium", sans-serif;
-  --font-body: "Segoe UI Variable Text", Candara, "Noto Sans", sans-serif;
-  --font-mono: "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  --color-paper: var(--t-paper);
+  --color-surface: var(--t-surface);
+  --color-ink: var(--t-ink);
+  --color-muted: var(--t-muted);
+  --color-line: var(--t-line);
+  --color-accent: var(--t-accent);
+  --color-accent-soft: var(--t-accent-soft);
+  --color-pos: var(--t-pos);
+  --color-neg: var(--t-neg);
+  --color-neu: var(--t-neu);
+  --color-warn: var(--t-warn);
+  --color-on-accent: var(--t-on-accent);
 }
 
 :root {
+  color-scheme: light;
+  --t-paper: #f7f6f2;
+  --t-surface: #ffffff;
+  --t-ink: #121826;
+  --t-muted: #5b6472;
+  --t-line: #e8eaf3;
+  --t-accent: #3b4fd8;
+  --t-accent-strong: #2f40b8;
+  --t-accent-soft: #eef0fb;
+  --t-pos: #17794f;
+  --t-neg: #b83a33;
+  --t-neu: #5b6472;
+  --t-warn: #946014;
+  --t-on-accent: #ffffff;
+}
+
+[data-theme="dark"] {
   color-scheme: dark;
+  --t-paper: #0f1420;
+  --t-surface: #161c2b;
+  --t-ink: #f4f5f8;
+  --t-muted: #98a2b8;
+  --t-line: #262f44;
+  --t-accent: #8e9bff;
+  --t-accent-strong: #a7b2ff;
+  --t-accent-soft: #1d2540;
+  --t-pos: #4ecb93;
+  --t-neg: #f0796e;
+  --t-neu: #a3adbf;
+  --t-warn: #e7ae4e;
+  --t-on-accent: #121826;
 }
 
 html,
@@ -33,70 +67,137 @@ body,
 body {
   margin: 0;
   font-family: var(--font-body);
-  color: var(--color-paper);
-  background-color: var(--color-ink);
-  background-image:
-    radial-gradient(1100px 560px at 12% -8%, color-mix(in srgb, var(--color-flame) 16%, transparent), transparent 62%),
-    radial-gradient(820px 460px at 102% 0%, color-mix(in srgb, var(--color-teal) 9%, transparent), transparent 58%),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 3px);
-  background-attachment: fixed;
-}
-
-/* Grain : la texture vient d'un bruit généré, jamais d'une image externe. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.28;
-  mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-}
-
-::selection {
-  background: var(--color-flame);
+  font-size: 15px;
+  line-height: 1.55;
   color: var(--color-ink);
+  background-color: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
-.num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+::selection {
+  background: var(--t-accent-soft);
+  color: var(--t-accent);
 }
 
+/* Chiffres : Space Grotesk tabulaire, alignement parfait en colonne. */
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Cartes : rayon 16, filet fin, aucune ombre lourde. */
 .card {
   position: relative;
   min-width: 0;
-  background: color-mix(in srgb, var(--color-ink-soft) 88%, transparent);
-  border: 1px solid var(--color-ink-line);
-  border-radius: 2px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
-.card::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 2px;
-  background: linear-gradient(to bottom, var(--color-flame), transparent 70%);
-  opacity: 0.7;
+/* Champs et boutons : 12 px, comme la spécification. */
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  border-radius: 12px;
+}
+
+button {
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+/* Bouton natif du champ fichier : sans ça, il garde le style clair du système. */
+input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+input[type="file"]::file-selector-button:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+input::placeholder {
+  color: var(--color-muted);
+  opacity: 0.75;
+}
+
+input:hover,
+select:hover {
+  border-color: var(--color-muted);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Les champs portent le focus par leur bordure et un halo, pas par un contour
+   décalé qui doublerait le cadre. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--t-accent-soft);
 }
 
 .rule {
   height: 1px;
-  background: var(--color-ink-line);
+  background: var(--color-line);
+}
+
+/* Bascule de thème : bouton discret du rail. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  color: var(--color-muted);
+  background: transparent;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -105,28 +206,16 @@ h3 {
 }
 
 .rv {
-  animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rv {
     animation: none;
   }
-}
-
-input,
-select,
-textarea,
-button {
-  font: inherit;
-}
-
-input:focus-visible,
-select:focus-visible,
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--color-amber);
-  outline-offset: 2px;
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media (max-width: 900px) {
