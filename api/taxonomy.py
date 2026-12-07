@@ -36,14 +36,19 @@ def prompt_catalog() -> str:
 
 
 def sync_taxonomy(conn) -> None:
-    """Idempotent : (ré)écrit les thèmes du YAML en base."""
+    """Amorce les thèmes du YAML dans la base, sans écraser ceux déjà présents.
+
+    Le YAML reste la source du prompt (liste fermée) ; la base porte le libellé
+    affiché, qu'un analyste peut renommer. Une évolution du YAML sur une clé
+    déjà en base ne se propage donc pas : supprimer la ligne, ou repartir d'une
+    base vierge.
+    """
     tax = load_taxonomy()
     families = {f["key"]: f["label"] for f in tax.get("families", [])}
     with tx(conn):
         for t in tax["topics"]:
             conn.execute(
                 """INSERT INTO topic(key, label, family, description) VALUES (?,?,?,?)
-                   ON CONFLICT(key) DO UPDATE SET label=excluded.label,
-                     family=excluded.family, description=excluded.description""",
+                   ON CONFLICT(key) DO NOTHING""",
                 (t["key"], t["label"], families.get(t.get("family")), t.get("description")),
             )
